@@ -1,0 +1,80 @@
+Privacidade de usuário não é feature opcional — é responsabilidade de quem escreve o código. E a maioria dos problemas não vem de ataques sofisticados. Vem de decisões de desenvolvimento que pareciam inofensivas na época.
+
+Aplicações web coletam e-mails, números de telefone, IPs, dados comportamentais. Cada campo no formulário, cada log gerado, cada integração com terceiro é um ponto potencial de exposição. Este guia cobre as práticas essenciais para construir aplicações que respeitam o usuário — e que resistem ao escrutínio quando algo dá errado.
+
+1
+Colete apenas o que você realmente precisa
+Data minimization é o princípio mais ignorado e mais eficaz ao mesmo tempo. Se você não coleta um dado, ele nunca pode vazar. Simples assim.
+
+Evite isso
+
+Pedir telefone, localização e data de nascimento para um cadastro de newsletter.
+
+Faça assim
+
+Pedir apenas o e-mail para assinatura de newsletter. Nada mais.
+
+Antes de adicionar qualquer campo ao seu formulário, faça essa pergunta: "Sem esse dado, a funcionalidade principal deixa de funcionar?" Se a resposta for não, não colete.
+
+2
+HTTPS em tudo, sem exceção
+Toda comunicação entre cliente e servidor precisa ser criptografada. Não há cenário legítimo para HTTP em produção em 2026.
+
+Protege dados sensíveis em trânsito contra interceptação
+Previne ataques man-in-the-middle em redes públicas
+Habilita funcionalidades modernas do browser (service workers, geolocation API)
+Melhora ranking em buscadores e aumenta confiança do usuário
+Certificados gratuitos via Let's Encrypt eliminaram qualquer desculpa para não implementar. Configure também HSTS para forçar HTTPS mesmo quando o usuário digitar HTTP manualmente.
+
+3
+Autenticação forte não é opcional
+A maioria das contas comprometidas não é resultado de ataques sofisticados — é resultado de senhas fracas e reutilizadas. Sua aplicação pode ajudar ou atrapalhar esse cenário.
+
+# Nunca armazene senha em texto puro # Use bcrypt, Argon2 ou scrypt com salt import bcrypt hashed = bcrypt.hashpw( password.encode('utf-8'), bcrypt.gensalt(rounds=12) )
+Exija senhas com no mínimo 12 caracteres e variedade de tipos
+Use hashing com salt — nunca MD5 ou SHA1 para senhas
+Implemente 2FA via TOTP (Google Authenticator, Authy) — evite SMS quando possível
+Controle tempo de sessão e invalide tokens após logout
+ Sobre o ponto do SMS para 2FA: SIM swapping é um vetor de ataque real e crescente. Se sua aplicação usa número de telefone para autenticação via SMS, considere oferecer TOTP como alternativa. Serviços como o numerovirtual.net mostram exatamente por que existe demanda por números virtuais separados da identidade principal — usuários que entendem de segurança digital querem manter o número real longe de superfícies de ataque desnecessárias.
+
+4
+Não exponha dados pessoais onde não precisa
+Dados sensíveis vazam com frequência não por ataques externos, mas por descuido interno: logs com informação demais, respostas de API que retornam campos desnecessários, dados de produção em ambiente de desenvolvimento.
+
+// Ruim: expõe tudo return res.json(user); // Bom: retorna apenas o necessário const { id, name, email } = user; return res.json({ id, name, email });
+Mascare números de telefone na UI — exiba apenas os últimos 4 dígitos
+Remova campos sensíveis das respostas de API que não os exigem
+Nunca logue senhas, tokens ou dados de cartão — mesmo em debug
+Use dados sintéticos em ambientes de desenvolvimento e staging
+5
+Audite integrações com terceiros
+Boa parte dos problemas de privacidade em aplicações modernas não vem do seu código — vem de SDKs e serviços de terceiros que você integrou. Analytics, chat widgets, pixels de conversão: cada um deles é uma superfície de coleta de dados que você talvez não controle completamente.
+
+Leia as políticas de privacidade antes de integrar qualquer serviço externo
+Entenda exatamente quais dados cada integração coleta e para onde envia
+Limite permissões ao mínimo necessário em cada integração
+Prefira integrações que permitem configuração de retenção e exclusão de dados
+6
+Mantenha dependências atualizadas
+Vulnerabilidades conhecidas em bibliotecas desatualizadas são um dos vetores de ataque mais explorados. A maioria dos frameworks já oferece ferramentas nativas para isso:
+
+# Node.js npm audit npm audit fix # Python pip-audit # PHP composer audit # Ruby bundle audit
+Automatize auditorias de dependência no seu pipeline de CI/CD. Não espere alguém reportar uma vulnerabilidade — configure alertas para que você saiba primeiro.
+
+7
+Privacy by design: construa certo desde o início
+Privacidade adicionada depois como afterthought é sempre mais cara, mais frágil e menos eficaz do que privacidade construída desde a concepção do sistema. Os princípios são conhecidos — a execução é onde a maioria falha.
+
+Defina quais dados serão coletados antes de escrever a primeira linha de código
+Projete armazenamento seguro com criptografia em repouso para dados sensíveis
+Implemente controle de acesso granular — quem pode ver o quê e por quê
+Seja transparente com o usuário sobre o que coleta e como usa
+Construa fluxos de consentimento reais — não dark patterns disfarçados de opt-in
+Times que adotam privacy by design gastam menos tempo respondendo a incidentes e mais tempo construindo features. A reputação de respeitar dados do usuário também se torna um diferencial competitivo real — especialmente com um público que está ficando cada vez mais criterioso sobre onde deposita suas informações.
+
+Conclusão
+Privacidade de usuário não é checklist para marcar no final do projeto. É uma decisão de arquitetura que precisa ser tomada no início — e mantida ao longo de toda a vida da aplicação.
+
+As práticas cobertas aqui não são heroicas. São o mínimo esperado de qualquer aplicação que lida com dados reais de pessoas reais. Minimize coleta, criptografe tudo, audite dependências, desconfie de terceiros, construa com privacidade desde o design.
+
+Usuários que confiam seus dados à sua aplicação merecem que você leve isso a sério. E cada vez mais, eles sabem quando você não está levando.
